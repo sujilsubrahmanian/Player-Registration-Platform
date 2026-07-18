@@ -67,7 +67,7 @@ git push -u origin main
 - (Phase 6 will add a small backend service for PDF/PPTX export — that gets deployed free on Render.)
 
 ## Roadmap (next phases — just say "next phase" when ready)
-- **Phase 2:** Real Organizer dashboard — create/edit tournament, set field-config toggles (which fields required), upload team logo & QR code, generate the public registration link.
+- ~~**Phase 2:** Real Organizer dashboard — create/edit tournament, set field-config toggles (which fields required), upload team logo & QR code, generate the public registration link.~~ ✅ Done
 - **Phase 3:** Public player registration form, built dynamically from the organizer's field-config, with photo upload and payment-proof upload.
 - **Phase 4:** Organizer's player management screen — table/list view, manually add/delete players, mark paid/unpaid, edit player numbers.
 - **Phase 5:** Live auction view — real-time player card display (using Supabase Realtime) with sold/unsold/price controls.
