@@ -46,10 +46,10 @@ create trigger on_auth_user_created
 create table tournaments (
   id uuid primary key default gen_random_uuid(),
   organizer_id uuid not null references profiles(id) on delete cascade,
-  team_name text not null,
+  tournament_name text not null,               -- the event/pool players actually register for
   sport text not null,
-  tournament_name text,
   season text,
+  team_name text,                              -- optional hosting club/brand name shown on cards
   team_logo_url text,
   registration_fee numeric(10,2) default 0,   -- 0 = free, no payment step shown
   qr_code_url text,                            -- organizer's UPI/payment QR image
@@ -98,6 +98,22 @@ alter table profiles enable row level security;
 alter table tournaments enable row level security;
 alter table players enable row level security;
 
+-- Admin-check helper: SECURITY DEFINER so it bypasses RLS when called
+-- from inside a policy, instead of recursively re-triggering the same
+-- policy on `profiles` (which would error with "infinite recursion
+-- detected in policy for relation profiles").
+create or replace function public.is_admin()
+returns boolean
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select exists (
+    select 1 from public.profiles where id = auth.uid() and role = 'admin'
+  );
+$$;
+
 -- 6. POLICIES -----------------------------------------------------
 
 -- PROFILES: users can read their own profile; admins can read/update everyone
@@ -105,14 +121,10 @@ create policy "profile_select_own" on profiles
   for select using (auth.uid() = id);
 
 create policy "profile_admin_select_all" on profiles
-  for select using (
-    exists (select 1 from profiles p where p.id = auth.uid() and p.role = 'admin')
-  );
+  for select using (public.is_admin());
 
 create policy "profile_admin_update_all" on profiles
-  for update using (
-    exists (select 1 from profiles p where p.id = auth.uid() and p.role = 'admin')
-  );
+  for update using (public.is_admin());
 
 -- TOURNAMENTS: public can read (needed for the public player registration page);
 -- only the owning organizer (or admin) can insert/update/delete
@@ -127,14 +139,12 @@ create policy "tournament_organizer_insert" on tournaments
 
 create policy "tournament_owner_update" on tournaments
   for update using (
-    organizer_id = auth.uid()
-    or exists (select 1 from profiles p where p.id = auth.uid() and p.role = 'admin')
+    organizer_id = auth.uid() or public.is_admin()
   );
 
 create policy "tournament_owner_delete" on tournaments
   for delete using (
-    organizer_id = auth.uid()
-    or exists (select 1 from profiles p where p.id = auth.uid() and p.role = 'admin')
+    organizer_id = auth.uid() or public.is_admin()
   );
 
 -- PLAYERS: public can INSERT (self-registration, no login needed) and SELECT
@@ -145,7 +155,11 @@ create policy "players_public_read" on players
 
 create policy "players_public_register" on players
   for insert with check (
-    exists (select 1 from tournaments t where t.id = tournament_id and t.is_open = true)
+    exists (
+      select 1 from tournaments t
+      where t.id = tournament_id
+      and (t.is_open = true or t.organizer_id = auth.uid())
+    )
   );
 
 create policy "players_organizer_update" on players
@@ -153,8 +167,7 @@ create policy "players_organizer_update" on players
     exists (
       select 1 from tournaments t
       where t.id = tournament_id
-      and (t.organizer_id = auth.uid()
-           or exists (select 1 from profiles p where p.id = auth.uid() and p.role = 'admin'))
+      and (t.organizer_id = auth.uid() or public.is_admin())
     )
   );
 
@@ -163,8 +176,7 @@ create policy "players_organizer_delete" on players
     exists (
       select 1 from tournaments t
       where t.id = tournament_id
-      and (t.organizer_id = auth.uid()
-           or exists (select 1 from profiles p where p.id = auth.uid() and p.role = 'admin'))
+      and (t.organizer_id = auth.uid() or public.is_admin())
     )
   );
 

@@ -1,76 +1,90 @@
-# Player Registration Platform — Player Registration & Auction Platform
+# Player Registration Platform
 
 ## Stack
 - **Database / Auth / Storage / Realtime:** Supabase (Postgres)
-- **Frontend:** React + Vite + TypeScript + Tailwind (mobile-first)
+- **Frontend:** React + Vite + JavaScript + Tailwind (mobile-first)
 - **Hosting (free):** Frontend on Vercel, DB on Supabase
 - **Mobile app (later):** Capacitor wrapping this same React app
 
-## Phase 1 — What's included
-- Full database schema (`supabase/schema.sql`) with:
-  - `profiles` (Organizer/Admin, extending Supabase Auth)
-  - `tournaments` (team name, sport, season, logo, configurable field rules, QR code)
-  - `players` (registration data, payment status, auction sold/unsold fields)
-  - Row Level Security policies enforcing the 3-role model at the database level
-  - Storage buckets for player photos, payment proofs, team assets
-- React app with:
-  - Public landing page
-  - Organizer/Admin signup & login (Supabase Auth)
-  - Protected dashboard route (placeholder — Phase 2 fills this in)
-  - Public player-registration route stub (Phase 3 fills this in)
+## What's actually working now
 
-## Step-by-step setup
+### Organizer / Admin
+- Sign up, log in (Supabase Auth)
+- Create/edit a tournament: event name, sport, season, optional hosting club
+  name, optional logo, registration fee, payment QR upload
+- Toggle which fields are required from players (photo, role, payment,
+  email, jersey number) and set the list of player roles
+- Get a shareable public registration link per tournament
+- **Manage Players page:** view every registered player, edit their auction
+  number inline, change payment status (not required / pending / paid),
+  manually add a player, remove a player, view uploaded payment-proof
+  screenshots
 
-### 1. Create your Supabase project
-1. Go to https://supabase.com → New project (free tier).
-2. Wait for it to finish provisioning.
-3. Go to **SQL Editor** → paste the entire contents of `supabase/schema.sql` → **Run**.
-4. Go to **Project Settings → API** → copy your **Project URL** and **anon public key**.
+### Players (no login required)
+- Open the organizer's registration link
+- Fill in a form that's built dynamically from the organizer's field
+  settings — only asks for what that tournament actually needs
+- Upload a photo (if required)
+- See the organizer's payment QR and upload a payment screenshot (if the
+  tournament has a registration fee)
+- Get a confirmation screen on success
 
-### 2. Configure the frontend
+### Still on the roadmap
+- **Phase 5:** Live auction view (real-time sold/unsold/price, via Supabase Realtime)
+- **Phase 6:** PDF/PPTX export of player cards
+- **Phase 7:** Admin panel (manage organizers)
+- **Phase 8:** Capacitor mobile build (Android/iOS)
+
+## Setup
+
+### 1. Supabase project
+1. https://supabase.com → New project (free tier)
+2. **SQL Editor → New query** → paste all of `supabase/schema.sql` → Run
+   (a brand-new project only needs this one file — all fixes below are
+   already folded into it)
+3. If you're updating an **existing** project instead of starting fresh, run
+   these too, in order:
+   - `supabase/hotfix_001_user_role_search_path.sql`
+   - `supabase/hotfix_002_profiles_rls_recursion.sql`
+   - `supabase/hotfix_003_team_name_optional.sql`
+   - `supabase/hotfix_004_organizer_can_add_when_closed.sql`
+4. **Project Settings → API** → copy your **Project URL** and **Publishable key**
+
+### 2. Frontend
+Write `.env` directly from the terminal (avoids paste corruption from editors):
 ```bash
 cd frontend
-cp .env.example .env
-# paste your Project URL and anon key into .env
+cat > .env << 'EOF2'
+VITE_SUPABASE_URL=https://YOUR-PROJECT-REF.supabase.co
+VITE_SUPABASE_ANON_KEY=YOUR-PUBLISHABLE-KEY
+EOF2
 npm install
 npm run dev
 ```
-Open the printed local URL (e.g. `http://localhost:5173`) — you should see the landing page.
 
-### 3. Create your own account and make yourself Admin
-1. Click **Organizer/Admin Login → Create an account**, sign up with your email.
-2. Confirm the email (check inbox — Supabase sends this automatically).
-3. Log in — you'll land on the placeholder dashboard as an **organizer** (default role).
-4. In Supabase **SQL Editor**, run:
+### 3. First account → Admin
+1. Sign up once through the app (defaults to organizer role)
+2. Confirm the email
+3. In Supabase SQL Editor:
    ```sql
    update profiles set role = 'admin' where email = 'you@example.com';
    ```
-5. Log out and back in — your dashboard will now show the Admin role.
+4. Log out and back in
 
-## Push this to Git
+## Push to Git
 ```bash
-cd player-registration-platform
-git init
-git add .
-git commit -m "Phase 1: Supabase schema, auth, project scaffold"
-```
-Then create an empty repo on GitHub (no README/gitignore, since we already have one), and:
-```bash
-git remote add origin https://github.com/YOUR-USERNAME/player-registration-platform.git
-git branch -M main
-git push -u origin main
+git add -A
+git commit -m "Phase 3 + 4: player registration form, player management"
+git push
 ```
 
-## Deploy for free (once you're ready)
-- **Frontend → Vercel:** Import the GitHub repo at https://vercel.com/new, set root directory to `frontend`, add the two `VITE_SUPABASE_*` env vars in Vercel's project settings, deploy.
-- **Database → already live** on Supabase, no separate deploy needed.
-- (Phase 6 will add a small backend service for PDF/PPTX export — that gets deployed free on Render.)
+## Deploy to Vercel
+1. https://vercel.com → sign in with GitHub
+2. **Add New → Project** → import this repo
+3. **Root Directory** → set to `frontend`
+4. Framework preset should auto-detect as **Vite**
+5. Add environment variables: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
+6. Deploy
 
-## Roadmap (next phases — just say "next phase" when ready)
-- ~~**Phase 2:** Real Organizer dashboard — create/edit tournament, set field-config toggles (which fields required), upload team logo & QR code, generate the public registration link.~~ ✅ Done
-- **Phase 3:** Public player registration form, built dynamically from the organizer's field-config, with photo upload and payment-proof upload.
-- **Phase 4:** Organizer's player management screen — table/list view, manually add/delete players, mark paid/unpaid, edit player numbers.
-- **Phase 5:** Live auction view — real-time player card display (using Supabase Realtime) with sold/unsold/price controls.
-- **Phase 6:** PDF & PPTX export of the squad/player cards.
-- **Phase 7:** Admin panel — manage all organizers, activate/deactivate accounts.
-- **Phase 8:** Wrap the finished app with Capacitor and produce Android/iOS builds.
+Any time you change an env var in Vercel later, trigger a manual
+**Redeploy** — it won't auto-apply on its own.
