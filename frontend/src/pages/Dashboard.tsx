@@ -2,7 +2,24 @@ import { useAuth } from '../lib/AuthContext'
 import OrganizerDashboard from './OrganizerDashboard'
 
 export default function Dashboard() {
-  const { profile, signOut } = useAuth()
+  const { profile, profileError, signOut } = useAuth()
+
+  if (profileError) {
+    return (
+      <div className="min-h-screen bg-gray-100 px-4 py-8">
+        <div className="max-w-md mx-auto bg-white rounded-2xl shadow p-6">
+          <h1 className="text-lg font-bold text-red-600 mb-2">Profile not found</h1>
+          <p className="text-sm text-gray-600 mb-6">{profileError}</p>
+          <button
+            onClick={signOut}
+            className="w-full bg-gray-200 text-gray-800 font-semibold rounded-lg py-2.5"
+          >
+            Sign Out
+          </button>
+        </div>
+      </div>
+    )
+  }
 
   if (profile?.role === 'organizer') {
     return <OrganizerDashboard />
