@@ -6,6 +6,8 @@ import Home from './pages/Home'
 import Login from './pages/Login'
 import Signup from './pages/Signup'
 import Dashboard from './pages/Dashboard'
+import TournamentForm from './pages/TournamentForm'
+import ManagePlayers from './pages/ManagePlayers'
 import PlayerRegister from './pages/PlayerRegister'
 import SetupRequired from './pages/SetupRequired'
 
@@ -27,6 +29,30 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/tournaments/new"
+            element={
+              <ProtectedRoute allow={['organizer']}>
+                <TournamentForm />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/tournaments/:id/edit"
+            element={
+              <ProtectedRoute allow={['organizer']}>
+                <TournamentForm />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/tournaments/:id/players"
+            element={
+              <ProtectedRoute allow={['organizer']}>
+                <ManagePlayers />
               </ProtectedRoute>
             }
           />
