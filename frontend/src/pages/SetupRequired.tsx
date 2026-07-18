@@ -1,9 +1,12 @@
+import Logo from '../components/Logo'
+
 export default function SetupRequired() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-900 px-6">
-      <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-6">
-        <h1 className="text-lg font-bold text-red-600 mb-2">Setup needed: missing .env file</h1>
-        <p className="text-sm text-gray-600 mb-4">
+    <div className="min-h-screen flex items-center justify-center bg-brand-ink px-6 py-10 safe-top safe-bottom">
+      <div className="max-w-md w-full bg-white rounded-2xl shadow-card p-6">
+        <Logo className="w-10 h-10 mb-3" variant="dark" />
+        <h1 className="text-lg font-display font-bold text-brand-rose mb-2">Setup needed: missing .env file</h1>
+        <p className="text-sm text-brand-slate mb-4">
           This app needs your Supabase project keys before it can run.
         </p>
         <ol className="text-sm text-gray-700 list-decimal list-inside space-y-2 mb-4">

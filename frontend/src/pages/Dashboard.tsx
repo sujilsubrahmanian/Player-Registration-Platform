@@ -6,14 +6,11 @@ export default function Dashboard() {
 
   if (profileError) {
     return (
-      <div className="min-h-screen bg-gray-100 px-4 py-8">
-        <div className="max-w-md mx-auto bg-white rounded-2xl shadow p-6">
-          <h1 className="text-lg font-bold text-red-600 mb-2">Profile not found</h1>
-          <p className="text-sm text-gray-600 mb-6">{profileError}</p>
-          <button
-            onClick={signOut}
-            className="w-full bg-gray-200 text-gray-800 font-semibold rounded-lg py-2.5"
-          >
+      <div className="min-h-screen bg-brand-paper px-4 py-8 safe-top safe-bottom">
+        <div className="max-w-md mx-auto card p-6">
+          <h1 className="text-lg font-display font-bold text-brand-rose mb-2">Profile not found</h1>
+          <p className="text-sm text-brand-slate mb-6">{profileError}</p>
+          <button onClick={signOut} className="btn-secondary">
             Sign Out
           </button>
         </div>
@@ -27,21 +24,18 @@ export default function Dashboard() {
 
   // Admin placeholder — full Admin panel (manage organizers) lands in Phase 7
   return (
-    <div className="min-h-screen bg-gray-100 px-4 py-8">
-      <div className="max-w-md mx-auto bg-white rounded-2xl shadow p-6">
-        <h1 className="text-lg font-bold text-brand-navy">
+    <div className="min-h-screen bg-brand-paper px-4 py-8 safe-top safe-bottom">
+      <div className="max-w-md mx-auto card p-6">
+        <h1 className="text-lg font-display font-bold text-brand-forest">
           Welcome, {profile?.full_name || '...'}
         </h1>
-        <p className="text-sm text-gray-500 mb-4">
+        <p className="text-sm text-brand-slate mb-4">
           Role: <span className="font-medium capitalize">{profile?.role}</span>
         </p>
-        <p className="text-sm text-gray-600 mb-6">
+        <p className="text-sm text-brand-slate mb-6">
           The Admin panel (manage organizers, activate/deactivate accounts) lands in Phase 7.
         </p>
-        <button
-          onClick={signOut}
-          className="w-full bg-gray-200 text-gray-800 font-semibold rounded-lg py-2.5"
-        >
+        <button onClick={signOut} className="btn-secondary">
           Sign Out
         </button>
       </div>

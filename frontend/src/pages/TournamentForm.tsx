@@ -4,7 +4,7 @@ import { supabase } from '../lib/supabaseClient'
 import { useAuth } from '../lib/AuthContext'
 import { uploadFile, buildStoragePath } from '../lib/storage'
 import { FieldConfig, Tournament } from '../types'
-import CricketBallIcon from '../components/CricketBallIcon'
+import Logo from '../components/Logo'
 
 const DEFAULT_FIELD_CONFIG: FieldConfig = {
   photo: true,
@@ -163,88 +163,93 @@ export default function TournamentForm() {
   }
 
   if (loading) {
-    return <div className="min-h-screen flex items-center justify-center text-gray-500">Loading…</div>
+    return (
+      <div className="min-h-screen flex items-center justify-center text-brand-slate bg-brand-paper">
+        Loading…
+      </div>
+    )
   }
 
   return (
-    <div className="min-h-screen bg-gray-100 pb-16">
-      <div className="bg-stadium-gradient px-4 pt-6 pb-8 relative overflow-hidden">
-        <div className="pointer-events-none absolute -top-10 -left-10 w-56 h-56 rounded-full bg-brand-sky/20 blur-3xl" />
+    <div className="min-h-screen bg-brand-paper pb-16">
+      <div className="bg-pitch-gradient px-4 pt-6 pb-9 relative overflow-hidden safe-top">
+        <div className="pointer-events-none absolute -top-10 -left-10 w-56 h-56 rounded-full bg-brand-turf/20 blur-3xl" />
         <div className="max-w-2xl mx-auto relative">
-          <Link to="/dashboard" className="text-white/70 text-sm mb-2 inline-block">
+          <Link to="/dashboard" className="text-white/60 text-sm mb-2 inline-block">
             ← Back to dashboard
           </Link>
           <div className="flex items-center gap-3">
-            <CricketBallIcon className="w-9 h-9" />
-            <h1 className="text-white text-xl font-bold">
+            <Logo className="w-9 h-9" variant="light" />
+            <h1 className="text-white text-2xl font-display font-bold">
               {isNew ? 'New Tournament' : 'Edit Tournament'}
             </h1>
           </div>
         </div>
       </div>
 
-      <div className="max-w-2xl mx-auto px-4 -mt-4">
-        <form onSubmit={handleSubmit} className="bg-white rounded-2xl shadow p-5 space-y-6">
+      <div className="max-w-2xl mx-auto px-4 -mt-5">
+        <form onSubmit={handleSubmit} className="card p-5 space-y-6">
           {/* Basic info */}
           <section className="space-y-4">
-            <h2 className="text-sm font-bold text-brand-navy uppercase tracking-wide">
-              Team &amp; Tournament
+            <h2 className="text-sm font-bold text-brand-forest uppercase tracking-wide">
+              Tournament Details
             </h2>
 
             <div>
-              <label className="block text-sm font-medium mb-1 text-gray-700">Team Name *</label>
+              <label className="label">Tournament Name *</label>
               <input
                 required
-                value={teamName}
-                onChange={(e) => setTeamName(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-sky"
-                placeholder="e.g. Sowhritham Strikers"
+                value={tournamentName}
+                onChange={(e) => setTournamentName(e.target.value)}
+                className="input-field"
+                placeholder="e.g. MGD Cup 2026"
               />
+              <p className="text-xs text-gray-400 mt-1">Shown to players on the registration page.</p>
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1 text-gray-700">Sport *</label>
+              <label className="label">Sport *</label>
               <input
                 required
                 value={sport}
                 onChange={(e) => setSport(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-sky"
+                className="input-field"
                 placeholder="Cricket"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium mb-1 text-gray-700">
-                Tournament Name (optional)
-              </label>
-              <input
-                value={tournamentName}
-                onChange={(e) => setTournamentName(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-sky"
-                placeholder="e.g. MGD Cup"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium mb-1 text-gray-700">
-                Season (optional)
-              </label>
+              <label className="label">Season (optional)</label>
               <input
                 value={season}
                 onChange={(e) => setSeason(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-sky"
+                className="input-field"
                 placeholder="e.g. Season 1, 2026"
               />
             </div>
 
+            <div className="pt-2 border-t border-brand-line">
+              <label className="label">Your Organizing Team / Club Name *</label>
+              <input
+                required
+                value={teamName}
+                onChange={(e) => setTeamName(e.target.value)}
+                className="input-field"
+                placeholder="e.g. Sowhritham Strikers"
+              />
+              <p className="text-xs text-gray-400 mt-1">
+                This identifies you as the host — players never fill this in themselves.
+              </p>
+            </div>
+
             <div>
-              <label className="block text-sm font-medium mb-1 text-gray-700">Team Logo (optional)</label>
+              <label className="label">Team / Club Logo (optional)</label>
               <div className="flex items-center gap-3">
                 {logoPreview && (
                   <img
                     src={logoPreview}
                     alt="Logo preview"
-                    className="w-14 h-14 rounded-full object-cover border border-gray-200"
+                    className="w-14 h-14 rounded-full object-cover border border-brand-line"
                   />
                 )}
                 <input type="file" accept="image/*" onChange={handleLogoChange} className="text-sm" />
@@ -253,34 +258,30 @@ export default function TournamentForm() {
           </section>
 
           {/* Registration fee & payment QR */}
-          <section className="space-y-4 pt-2 border-t border-gray-100">
-            <h2 className="text-sm font-bold text-brand-navy uppercase tracking-wide">
+          <section className="space-y-4 pt-2 border-t border-brand-line">
+            <h2 className="text-sm font-bold text-brand-forest uppercase tracking-wide">
               Registration Fee
             </h2>
             <div>
-              <label className="block text-sm font-medium mb-1 text-gray-700">
-                Fee amount (₹, 0 = free)
-              </label>
+              <label className="label">Fee amount (₹, 0 = free)</label>
               <input
                 type="number"
                 min="0"
                 step="0.01"
                 value={registrationFee}
                 onChange={(e) => setRegistrationFee(e.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-sky"
+                className="input-field"
               />
             </div>
             {Number(registrationFee) > 0 && (
               <div>
-                <label className="block text-sm font-medium mb-1 text-gray-700">
-                  Your Payment QR Code (UPI etc.)
-                </label>
+                <label className="label">Your Payment QR Code (UPI etc.)</label>
                 <div className="flex items-center gap-3">
                   {qrPreview && (
                     <img
                       src={qrPreview}
                       alt="QR preview"
-                      className="w-16 h-16 rounded-lg object-cover border border-gray-200"
+                      className="w-16 h-16 rounded-lg object-cover border border-brand-line"
                     />
                   )}
                   <input type="file" accept="image/*" onChange={handleQrChange} className="text-sm" />
@@ -293,41 +294,40 @@ export default function TournamentForm() {
           </section>
 
           {/* Player roles */}
-          <section className="space-y-2 pt-2 border-t border-gray-100">
-            <h2 className="text-sm font-bold text-brand-navy uppercase tracking-wide">
+          <section className="space-y-2 pt-2 border-t border-brand-line">
+            <h2 className="text-sm font-bold text-brand-forest uppercase tracking-wide">
               Player Roles
             </h2>
-            <label className="block text-sm font-medium mb-1 text-gray-700">
-              Comma-separated list players can choose from
-            </label>
+            <label className="label">Comma-separated list players can choose from</label>
             <input
               value={roleOptionsText}
               onChange={(e) => setRoleOptionsText(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-sky"
+              className="input-field"
               placeholder="Batsman, Bowler, All-rounder, Wicket-keeper"
             />
           </section>
 
           {/* Field config toggles */}
-          <section className="space-y-2 pt-2 border-t border-gray-100">
-            <h2 className="text-sm font-bold text-brand-navy uppercase tracking-wide">
+          <section className="space-y-2 pt-2 border-t border-brand-line">
+            <h2 className="text-sm font-bold text-brand-forest uppercase tracking-wide">
               Required Fields
             </h2>
             <p className="text-xs text-gray-400 mb-2">
-              Choose what players must fill in when registering.
+              Choose what players must fill in when registering. Name and phone are always collected —
+              a team name is never asked of individual players.
             </p>
             <div className="space-y-2">
               {(Object.keys(FIELD_LABELS) as (keyof FieldConfig)[]).map((key) => (
                 <label
                   key={key}
-                  className="flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2.5"
+                  className="flex items-center justify-between bg-brand-paper rounded-lg px-3 py-2.5"
                 >
                   <span className="text-sm text-gray-700">{FIELD_LABELS[key]}</span>
                   <input
                     type="checkbox"
                     checked={fieldConfig[key]}
                     onChange={() => toggleField(key)}
-                    className="w-5 h-5 accent-brand-blue"
+                    className="w-5 h-5 accent-brand-turf"
                   />
                 </label>
               ))}
@@ -335,8 +335,8 @@ export default function TournamentForm() {
           </section>
 
           {/* Open/closed */}
-          <section className="pt-2 border-t border-gray-100">
-            <label className="flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2.5">
+          <section className="pt-2 border-t border-brand-line">
+            <label className="flex items-center justify-between bg-brand-paper rounded-lg px-3 py-2.5">
               <span className="text-sm text-gray-700 font-medium">
                 Registration is open (players can sign up)
               </span>
@@ -344,41 +344,37 @@ export default function TournamentForm() {
                 type="checkbox"
                 checked={isOpen}
                 onChange={(e) => setIsOpen(e.target.checked)}
-                className="w-5 h-5 accent-brand-blue"
+                className="w-5 h-5 accent-brand-turf"
               />
             </label>
           </section>
 
           {error && (
-            <p className="text-red-600 text-sm bg-red-50 border border-red-100 rounded-lg px-3 py-2">
+            <p className="text-brand-rose text-sm bg-red-50 border border-red-100 rounded-lg px-3 py-2">
               {error}
             </p>
           )}
 
-          <button
-            type="submit"
-            disabled={saving}
-            className="w-full bg-gradient-to-r from-brand-blue to-brand-sky text-white font-semibold rounded-lg py-3 shadow-lg shadow-brand-blue/30 disabled:opacity-60"
-          >
+          <button type="submit" disabled={saving} className="btn-primary">
             {saving ? 'Saving…' : isNew ? 'Create Tournament' : 'Save Changes'}
           </button>
         </form>
 
         {registrationLink && (
-          <div className="bg-white rounded-2xl shadow p-5 mt-4">
-            <h2 className="text-sm font-bold text-brand-navy uppercase tracking-wide mb-2">
+          <div className="card p-5 mt-4">
+            <h2 className="text-sm font-bold text-brand-forest uppercase tracking-wide mb-2">
               Player Registration Link
             </h2>
             <div className="flex items-center gap-2">
               <input
                 readOnly
                 value={registrationLink}
-                className="flex-1 text-xs bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-gray-600"
+                className="flex-1 text-xs bg-brand-paper border border-brand-line rounded-lg px-3 py-2 text-gray-600 min-w-0"
               />
               <button
                 type="button"
                 onClick={() => navigator.clipboard.writeText(registrationLink)}
-                className="text-sm font-semibold text-white bg-brand-navy rounded-lg px-3 py-2 flex-shrink-0"
+                className="text-sm font-semibold text-white bg-brand-forest rounded-lg px-3 py-2 flex-shrink-0"
               >
                 Copy
               </button>

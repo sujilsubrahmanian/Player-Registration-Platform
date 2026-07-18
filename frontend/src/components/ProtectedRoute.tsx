@@ -13,7 +13,7 @@ export default function ProtectedRoute({ children, allow }: Props) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-gray-500">
+      <div className="min-h-screen flex items-center justify-center text-brand-slate bg-brand-paper">
         Loading…
       </div>
     )
